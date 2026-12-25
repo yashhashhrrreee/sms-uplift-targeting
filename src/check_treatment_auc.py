@@ -19,8 +19,9 @@ FEATURES = ["age", "recency_days", "frequency", "monetary", "avg_receipt", "avg_
 
 if __name__ == "__main__":
     kind = sys.argv[1] if len(sys.argv) > 1 else "sample"
+    cols = ["treatment_flg", "gender"] + FEATURES      # explicit list: the outcome is not loaded
     df = duckdb.connect(str(ROOT / "data" / f"{kind}.duckdb"), read_only=True).execute(
-        "SELECT * FROM features").df()
+        "SELECT " + ", ".join(cols) + " FROM features").df()
     df["is_f"] = (df.gender == "F").astype(int)
     df["is_m"] = (df.gender == "M").astype(int)
     X = df[FEATURES + ["is_f", "is_m"]]          # HistGradientBoosting accepts NaN

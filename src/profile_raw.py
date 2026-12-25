@@ -35,8 +35,8 @@ QUERIES = {
                COUNT(*) FILTER (WHERE client_id NOT IN (SELECT DISTINCT client_id FROM purchases)) AS train_without_purchases
         FROM uplift_train""",
     "clients duplicated ids": "SELECT COUNT(*) - COUNT(DISTINCT client_id) AS dup_client_ids FROM clients",
-    "train labels": """
-        SELECT treatment_flg, target, COUNT(*) AS n FROM uplift_train GROUP BY ALL ORDER BY ALL""",
+    # the outcome (target) is deliberately not profiled here; it is first read in Step 3
+    "treatment groups": "SELECT treatment_flg, COUNT(*) AS n FROM uplift_train GROUP BY ALL ORDER BY ALL",
     "receipt totals": """
         SELECT COUNT(*) AS receipts,
                COUNT(*) FILTER (WHERE n_totals > 1) AS conflicting_totals,
