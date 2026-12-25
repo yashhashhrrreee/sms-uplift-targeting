@@ -1,12 +1,16 @@
 # Who should get the text?
 
-Did a retailer's SMS campaign increase purchases, and which customers are worth messaging? Data: the X5 RetailHero uplift experiment, 200,039 customers randomly assigned to receive an SMS or not.
+Did a retailer's SMS campaign increase purchases, and which customers are worth messaging?
+
+**[Read the two-minute project page](https://yashhashhrrreee.github.io/sms-uplift-targeting/)** | [One-page recommendation](reports/recommendation.md) | [Planning app](#try-the-app)
+
+The data is the X5 RetailHero uplift experiment: 200,039 customers, each with a treatment flag saying whether they were assigned the SMS. The groups look alike before the SMS (100,058 and 99,981 customers; across 10 features the largest difference is 0.73% of a typical spread), which is consistent with random assignment (a check, not proof).
 
 ## Main result
-- **The SMS worked.** 63.65% of customers who got it bought, against 60.33% of those who did not: a lift of 3.32 percentage points (95% interval 2.90 to 3.75). This applies to recently active customers.
-- **Texting everyone is not clearly worth it.** With an *assumed* cost of 3 rubles per SMS and *assumed* profit of about 85.46 rubles per extra purchase (20% margin on the mean receipt of 427.29; rubles assumed, not X5 figures), break-even is a lift of 3.51 points, just above the measured 3.32.
-- **Texting the right customers is, in that assumed case.** On a held-out test set of 60,012 customers, texting the top 25% ranked by a logistic-regression uplift model earned about 0.61 rubles per client of the list (95% interval 0.29 to 0.94), against -0.16 for texting everyone. Ranking by recent spend does worse than random.
-- **The answer depends on the assumed costs.** At 1 ruble per SMS, targeting is not shown to beat texting everyone; at 5 rubles it was shown to pay only in the highest-profit case tested (120 rubles per extra purchase). The one-page [recommendation](reports/recommendation.md) gives the advice for each tested cost and profit combination.
+- **The SMS worked.** 63.65% of customers who got it bought, against 60.33% of those who did not: a gain of 3.32 percentage points (95% interval 2.90 to 3.75). This applies to recently active customers.
+- **It is uncertain whether texting everyone pays.** With an *assumed* cost of 3 rubles per SMS and *assumed* profit of about 85.46 rubles per extra purchase (20% margin on the mean receipt of 427.29; rubles assumed, not X5 figures), break-even is a gain of 3.51 points. The 95% interval of the measured gain includes it.
+- **Texting the right customers did better, in that assumed case.** On a held-out test set of 60,012 customers, texting the top 25% ranked by a logistic-regression uplift model earned about 0.61 rubles per client of the list (95% interval 0.29 to 0.94), against -0.16 for texting everyone; the paired difference was 0.77 (0.17 to 1.33). Ranking by recent spend did worse than random.
+- **The answer depends on the assumed costs.** At 1 ruble per SMS, targeting is not shown to beat texting everyone; at 5 rubles it was shown to pay only in the highest-profit case tested (120 rubles per extra purchase).
 
 ![Net profit by share of customers texted, test set, main assumed case](reports/figures/step5_profit_main.png)
 
@@ -14,25 +18,14 @@ Did a retailer's SMS campaign increase purchases, and which customers are worth 
     pip install -r requirements.txt
     streamlit run app.py
 
-It runs from `app_data/summary.json` (aggregate results only), so it needs no raw data. Enter your own cost and profit per extra purchase, list size and budget. It chooses how many customers to text from training results only and shows how that choice did on the test set, with warnings when the answer is uncertain or nothing pays. It says how many to text, not which client IDs (that needs the fitted model and client data, which are not in this repository).
+It runs from `app_data/summary.json` (aggregate results only), so it needs no raw data. Enter your own cost, profit per extra purchase, list size and budget; it chooses how many customers to text from training results only, shows how that choice did on the test set, and warns when the answer is uncertain or nothing pays. It says how many to text, not which client IDs.
 
 ## Limits
-- **Assumptions.** Cost, margin and the currency are assumptions, and an extra purchase is valued at one average receipt. Intervals cover test-sample noise only, not errors in these inputs or refitting the model.
-- **Propensity weighting only partly worked** (Step 4, `notebooks/04_propensity_weighting.ipynb`). On deliberately biased data the weighted estimate was off from the matching benchmark (3.12 points) by 0.46 points on average and 0.90 at worst, against 12.83 for the naive estimate, but it met 2 of the 4 accuracy rules I set in advance and failed the balance check in one seed, mainly because of a few very large weights.
-- **Predicted uplift sizes are over-spread.** The model ranks customers well (observed lift 5.50 points higher in the top fifth than the bottom fifth), but its calibration slope is 0.68 (95% interval 0.43 to 0.93, where 1 would be right), so use it to rank, not to quote an uplift.
-- **The test set was not entirely fresh.** The average effect and the Step 4 benchmark were computed on all customers, including those later used as test customers, before the models were designed. No model used test outcomes, and the test set was scored once.
-- **Scope.** Only recently active customers are in the data (every client bought in roughly the last three weeks of the history). Results, and the app's totals for a list, assume a similar list. The data give no campaign date; the analysis assumes all purchases came before the SMS, which cannot be checked here.
-- **One split, one experiment.** Package versions are not pinned.
-
-## What is in the repository
-| Step | Where |
-|---|---|
-| 1 Features in SQL (DuckDB) | `sql/features.sql`, `src/build_features.py` |
-| 2 Data quality and balance | `notebooks/02_quality_balance.ipynb`, `src/balance.py` |
-| 3 A/B test | `notebooks/01_ab_test.ipynb`, `src/ab_test.py`, `src/ab_design.py` |
-| 4 Propensity weighting on biased data | `notebooks/04_propensity_weighting.ipynb`, `src/ipw.py`, `src/biased_sample.py` |
-| 5 Uplift models | `notebooks/05_uplift_models.ipynb`, `src/uplift.py`, `src/step5_train.py`, `src/step5_test.py` |
-| 6 App and recommendation | `app.py`, `src/app_logic.py`, `app_data/summary.json`, `reports/recommendation.md` |
+- **Assumptions.** Cost, margin and currency are assumptions; an extra purchase is valued at one average receipt. Intervals cover test-sample noise only.
+- **Propensity weighting only partly worked** (`notebooks/04_propensity_weighting.ipynb`): off by 0.46 points on average and 0.90 at worst, against 12.83 without it; it met 2 of 4 accuracy rules set in advance and failed the balance check in one seed.
+- **Predicted uplift sizes are over-spread** (calibration slope 0.68, 95% interval 0.43 to 0.93, where 1 would be right): use the model to rank, not to quote an uplift.
+- **The test set was not entirely fresh.** The average effect and the Step 4 benchmark were computed on all customers, including later test customers, before the models were designed. No model used test outcomes; the test set was scored once.
+- **Scope.** Only recently active customers are in the data. The data give no campaign date; the analysis assumes all purchases came before the SMS. One split, one experiment; package versions are not pinned.
 
 ## Reproduce
     pip install -r requirements.txt
@@ -42,6 +35,7 @@ It runs from `app_data/summary.json` (aggregate results only), so it needs no ra
     python src/step5_train.py raw             # train only; freezes the choices
     python src/step5_test.py raw              # scores the test set once; refuses to run again
     python src/build_app_summary.py raw       # rebuilds app_data/summary.json from the saved results
+    python src/make_docs.py                   # rewrites this README, the recommendation and docs/index.html
     pytest -q
 
-To check the code on made-up data first: `python src/make_sample.py` and `python src/build_features.py sample`. Numbers from the sample data are never results.
+Code is in `src/` and `sql/`, analysis notebooks in `notebooks/`, tests in `tests/`. Made-up sample data (`python src/make_sample.py`) is only for checking the code; its numbers are never results.
