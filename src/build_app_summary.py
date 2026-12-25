@@ -12,13 +12,16 @@ import sys
 from pathlib import Path
 
 import duckdb
+import joblib
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import app_logic as logic
+import balance
 import step4_criteria as crit4
 import ipw
+import uplift
 from ab_test import lift_test
 from ab_design import break_even_lift
 
@@ -88,6 +91,49 @@ def step4_numbers():
             "bias_removed_share": 1 - rec["mean_abs_error"] / rec["naive_mean_abs_error"]}
 
 
+BALANCE_COLUMNS = ["age", "recency_days", "frequency", "monetary", "avg_receipt", "avg_lines", "avg_gap_days",
+                   "spend_last_30d", "spend_prev_30d", "spend_trend"]
+PROFILE_COLUMNS = ["age", "frequency", "monetary", "spend_last_30d", "share_receipts_with_points_spent",
+                   "recency_days", "tenure_days"]
+
+
+def step2_numbers(con):
+    """Are the two groups alike before the SMS? Pre-SMS features and the treatment flag only; no outcome."""
+    df = con.execute("SELECT treatment_flg, " + ", ".join(BALANCE_COLUMNS) + " FROM features").df()
+    n_t, n_c = int((df.treatment_flg == 1).sum()), int((df.treatment_flg == 0).sum())
+    srm = balance.srm_test(n_t, n_c, expected_treated_share=0.5)
+    smd = balance.smd_table(df, BALANCE_COLUMNS)
+    return {"n_treated": n_t, "n_control": n_c, "expected_treated_share": 0.5, "srm_p_value": float(srm["p_value"]),
+            "max_abs_smd": float(smd.abs().max()), "largest_smd_feature": str(smd.abs().idxmax()),
+            "n_features_compared": len(BALANCE_COLUMNS)}
+
+
+def data_facts(con):
+    return {"n_purchase_lines": int(con.execute("SELECT COUNT(*) FROM purchases").fetchone()[0]),
+            "n_clients_file": int(con.execute("SELECT COUNT(*) FROM clients").fetchone()[0])}
+
+
+def top_group_profile(con, selected, share=0.25):
+    """Medians of pre-SMS features for the model's top `share` of TEST clients and for all other test clients.
+
+    The saved model is used only to rank clients; no outcome is read and nothing is rescored for evaluation.
+    This describes who the model picks. It says nothing about why they respond.
+    """
+    models = joblib.load(ROOT / "data" / "step5_models.joblib")
+    split = pd.read_csv(ROOT / "data" / "step5_split.csv")
+    test_ids = set(split.client_id[split.is_test])
+    cols = [c for c in uplift.RAW_COLUMNS if c != "target"]               # explicit list: the outcome is not loaded
+    df = con.execute("SELECT " + ", ".join(cols) + " FROM features").df()
+    test = df[df.client_id.isin(test_ids)].reset_index(drop=True)
+    score = models[selected].predict_uplift(uplift.model_features(test))
+    top = np.zeros(len(test), dtype=bool)
+    top[np.argsort(-score, kind="stable")[: int(share * len(test))]] = True
+    assert "target" not in test.columns
+    return {"share": share, "n_top": int(top.sum()), "n_rest": int((~top).sum()),
+            "top_median": {c: float(test.loc[top, c].median()) for c in PROFILE_COLUMNS},
+            "rest_median": {c: float(test.loc[~top, c].median()) for c in PROFILE_COLUMNS}}
+
+
 def build(kind="raw"):
     frozen = json.loads((REPORTS / "step5_frozen.json").read_text())
     test_summary = json.loads((REPORTS / "step5_test_summary.json").read_text())
@@ -126,6 +172,9 @@ def build(kind="raw"):
     con = duckdb.connect(str(ROOT / "data" / f"{kind}.duckdb"), read_only=True)
     summary["step3"] = step3_numbers(con, frozen)
     summary["step4"] = step4_numbers()
+    summary["step2"] = step2_numbers(con)
+    summary["data_facts"] = data_facts(con)
+    summary["profile"] = top_group_profile(con, selected)
     check_against_saved_results(summary, frozen, profit)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(summary, indent=1))
