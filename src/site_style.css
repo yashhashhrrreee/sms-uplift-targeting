@@ -1,0 +1,101 @@
+/* Styles for docs/index.html, inlined by make_site.py. Mobile first; follows the system light/dark setting. */
+:root {
+  --bg: #fcfcfb; --ink: #0b0b0b; --muted: #52514e; --line: #e0dfdb; --card: #f4f3ef;
+  --c1: #2a78d6; --c2: #eb6834; --grey: #8c8b86; --link: #1c5cab;
+  --win: #e3eefb; --tie: #eeeeea; --stop: #fbe9de;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a19; --ink: #f0efec; --muted: #c3c2b7; --line: #383835; --card: #232322;
+    --c1: #3987e5; --c2: #d95926; --grey: #8a8984; --link: #86b6ef;
+    --win: #1d2f47; --tie: #2a2a28; --stop: #3a2418;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+main { max-width: 42rem; margin: 0 auto; padding: 0 16px 4rem; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--c1); outline-offset: 2px; border-radius: 3px; }
+
+header { padding: 3rem 0 2rem; }
+h1 { font-size: clamp(2rem, 8vw, 3rem); line-height: 1.1; margin: 0 0 .5rem; letter-spacing: -0.01em; }
+.byline { color: var(--muted); margin: 0 0 1rem; }
+.sub { font-size: 1.2rem; margin: 0 0 1.5rem; }
+.short { background: var(--card); border-radius: 12px; padding: 1.25rem 1.25rem 1rem; }
+.short h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 .5rem; }
+.short ul { margin: 0; padding-left: 1.2rem; }
+.short li { margin: .4rem 0; }
+.assumed { color: var(--muted); font-size: .95rem; margin: 1rem 0 0; }
+
+section { padding: 3.5rem 0; border-top: 1px solid var(--line); }
+h2 { font-size: clamp(1.45rem, 5.5vw, 2rem); line-height: 1.2; margin: 0 0 1rem; letter-spacing: -0.005em; }
+h3 { font-size: 1.05rem; margin: 0 0 .4rem; }
+p { margin: 0 0 1rem; max-width: 38rem; }
+.big { font-size: clamp(2.4rem, 12vw, 4rem); font-weight: 700; line-height: 1; margin: 1.25rem 0 .25rem; }
+.big small { display: block; font-size: 1rem; font-weight: 400; color: var(--muted); margin-top: .5rem; }
+
+figure { margin: 1.75rem 0 0; }
+figcaption { color: var(--muted); font-size: .98rem; margin-top: .75rem; max-width: 38rem; }
+svg.chart { display: block; width: 100%; max-width: 32.5rem; height: auto; margin: 0 auto; }
+svg.chart text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink); font-size: 13px; }
+svg .tick { fill: var(--muted); font-size: 13px; }
+svg .note { fill: var(--muted); font-size: 14px; }
+svg .lbl { font-size: 14px; }
+svg .val { font-size: 14px; font-weight: 700; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .axis { stroke: var(--muted); stroke-width: 1.5; }
+svg .zero { stroke: var(--ink); stroke-width: 1.5; }
+svg .ref { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+svg .range, svg .whisker { stroke: var(--ink); stroke-width: 2; }
+svg .dot { fill: var(--c1); stroke: var(--bg); stroke-width: 2; }
+svg .fill-main { fill: var(--c1); }
+svg .fill-alt { fill: var(--c2); }
+svg .fill-base { fill: var(--grey); }
+
+details { margin-top: .75rem; color: var(--muted); font-size: .95rem; }
+summary { cursor: pointer; padding: .25rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; margin: .5rem 0; }
+th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.profile th:first-child, .profile td:first-child { width: 46%; }
+
+.grid-table td { padding: .6rem .5rem; border: 1px solid var(--bg); border-left-width: 5px; }
+.grid-table td b { display: block; }
+.grid-table td span { color: var(--muted); font-size: .85rem; }
+.grid-table th[scope=row] { white-space: nowrap; }
+.win { background: var(--win); border-left-color: var(--c1) !important; }
+.tie { background: var(--tie); border-left-color: var(--grey) !important; }
+.stop { background: var(--stop); border-left-color: var(--c2) !important; }
+.key { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .9rem; color: var(--muted); margin: .75rem 0 0; padding: 0; list-style: none; }
+.key li { display: flex; align-items: center; gap: .4rem; }
+.key i { width: 14px; height: 14px; border-left: 5px solid; display: inline-block; }
+
+.cards { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.card { background: var(--card); border-radius: 12px; padding: 1.1rem 1.25rem 0.6rem; }
+.card ul { margin: 0 0 .75rem; padding-left: 1.1rem; }
+.card li { margin: .35rem 0; }
+@media (min-width: 46rem) { .cards { grid-template-columns: 1fr 1fr 1fr; } main { padding-left: 24px; padding-right: 24px; } }
+
+ol.steps { padding-left: 1.3rem; }
+ol.steps li { margin: .6rem 0; }
+.tools { color: var(--muted); font-size: .95rem; }
+footer { padding: 2.5rem 0 0; border-top: 1px solid var(--line); }
+footer p { margin: .25rem 0; }
+.links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.links a { font-weight: 600; }
+
+/* On narrow screens each case becomes its own labelled block instead of a squeezed four-column table. */
+@media (max-width: 45.99rem) {
+  .grid-table thead { position: absolute; left: -9999px; }
+  .grid-table, .grid-table tbody, .grid-table tr, .grid-table th, .grid-table td { display: block; }
+  .grid-table tr { margin: 0 0 1.5rem; }
+  .grid-table th[scope=row] { font-size: 1.05rem; padding: .25rem 0 .5rem; border: 0; }
+  .grid-table td { margin-bottom: .45rem; border-radius: 4px; }
+  .grid-table td::before { content: attr(data-label); display: block; font-size: .8rem; color: var(--muted); }
+}
