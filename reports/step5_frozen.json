@@ -1,0 +1,134 @@
+{
+  "seed": 42,
+  "n_train": 140027,
+  "n_test": 60012,
+  "test_ids_sha256": "0017e1293db76372ea5806ba14e2f87f42cf2109afddfb80a889b7d3569ffbee",
+  "mean_receipt": 427.29477920834506,
+  "main_cost": 3,
+  "main_profit": 85.45895584166902,
+  "cells": [
+    {
+      "cost": 1,
+      "profit": 40.0,
+      "key": "cost1_profit40.00"
+    },
+    {
+      "cost": 1,
+      "profit": 80.0,
+      "key": "cost1_profit80.00"
+    },
+    {
+      "cost": 1,
+      "profit": 120.0,
+      "key": "cost1_profit120.00"
+    },
+    {
+      "cost": 1,
+      "profit": 85.45895584166902,
+      "key": "cost1_profit85.46"
+    },
+    {
+      "cost": 3,
+      "profit": 40.0,
+      "key": "cost3_profit40.00"
+    },
+    {
+      "cost": 3,
+      "profit": 80.0,
+      "key": "cost3_profit80.00"
+    },
+    {
+      "cost": 3,
+      "profit": 120.0,
+      "key": "cost3_profit120.00"
+    },
+    {
+      "cost": 3,
+      "profit": 85.45895584166902,
+      "key": "cost3_profit85.46"
+    },
+    {
+      "cost": 5,
+      "profit": 40.0,
+      "key": "cost5_profit40.00"
+    },
+    {
+      "cost": 5,
+      "profit": 80.0,
+      "key": "cost5_profit80.00"
+    },
+    {
+      "cost": 5,
+      "profit": 120.0,
+      "key": "cost5_profit120.00"
+    },
+    {
+      "cost": 5,
+      "profit": 85.45895584166902,
+      "key": "cost5_profit85.46"
+    }
+  ],
+  "best_config": {
+    "logistic": {
+      "config": "C=0.01",
+      "params": {
+        "C": 0.01
+      },
+      "mean_cv_qini": 0.006371683933165381
+    },
+    "gradient_boosting": {
+      "config": "depth=2,trees=300",
+      "params": {
+        "max_depth": 2,
+        "max_iter": 300
+      },
+      "mean_cv_qini": 0.00449543324863549
+    }
+  },
+  "selected_model": "logistic",
+  "depths": {
+    "logistic": {
+      "cost1_profit40.00": 0.45,
+      "cost1_profit80.00": 0.75,
+      "cost1_profit120.00": 1.0,
+      "cost1_profit85.46": 0.75,
+      "cost3_profit40.00": 0.05,
+      "cost3_profit80.00": 0.25,
+      "cost3_profit120.00": 0.45,
+      "cost3_profit85.46": 0.25,
+      "cost5_profit40.00": 0.05,
+      "cost5_profit80.00": 0.2,
+      "cost5_profit120.00": 0.25,
+      "cost5_profit85.46": 0.2
+    },
+    "gradient_boosting": {
+      "cost1_profit40.00": 0.6,
+      "cost1_profit80.00": 0.95,
+      "cost1_profit120.00": 0.95,
+      "cost1_profit85.46": 0.95,
+      "cost3_profit40.00": 0.05,
+      "cost3_profit80.00": 0.15,
+      "cost3_profit120.00": 0.6,
+      "cost3_profit85.46": 0.3,
+      "cost5_profit40.00": 0.0,
+      "cost5_profit80.00": 0.1,
+      "cost5_profit120.00": 0.1,
+      "cost5_profit85.46": 0.1
+    },
+    "recent_big_spenders": {
+      "cost1_profit40.00": 1.0,
+      "cost1_profit80.00": 1.0,
+      "cost1_profit120.00": 1.0,
+      "cost1_profit85.46": 1.0,
+      "cost3_profit40.00": 0.0,
+      "cost3_profit80.00": 0.0,
+      "cost3_profit120.00": 1.0,
+      "cost3_profit85.46": 0.0,
+      "cost5_profit40.00": 0.0,
+      "cost5_profit80.00": 0.0,
+      "cost5_profit120.00": 0.0,
+      "cost5_profit85.46": 0.0
+    }
+  },
+  "frozen_at": "2026-12-24 17:12:15"
+}
