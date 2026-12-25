@@ -101,7 +101,7 @@ def test_one_row_per_client_and_no_quintile(tmp_path):
     write_fixture(tmp_path)
     f = features(build(tmp_path, tmp_path / "t.duckdb"))
     assert len(f) == len(CLIENTS) and f.index.is_unique
-    assert "spend_quintile" not in f.columns      # removed on purpose, see DECISIONS.md
+    assert "spend_quintile" not in f.columns      # removed on purpose
 
 
 def test_cutoff_ignores_later_receipts(tmp_path):

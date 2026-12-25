@@ -17,7 +17,6 @@ If DuckDB runs out of memory, run `SET memory_limit='4GB'` on the connection.
 
 Setup used: `python -m venv .venv`, then `.venv\Scripts\pip install -r requirements.txt`.
 Other scripts: `python src/profile_raw.py raw` (data facts), `python src/check_treatment_auc.py raw` (balance check).
-All choices are logged in [DECISIONS.md](DECISIONS.md).
 
 ## Plan
 - [x] Step 1: features in SQL, leakage check, tests (original features only; extra features proposed later)
