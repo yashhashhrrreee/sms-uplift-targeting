@@ -30,7 +30,7 @@ def test_summary_is_small_and_has_no_client_level_data():
     assert len(text) < 200_000
     assert "client_id" not in text
     assert set(S) == {"selected_model", "list_size", "budget", "grid", "defaults", "cells", "train_lift", "test",
-                      "reference", "step5", "step3", "step4"}
+                      "reference", "step5", "step3", "step4", "step2", "data_facts", "profile"}
     for p in S["train_lift"]:
         assert len(S["train_lift"][p]) == 101 and len(S["test"][p]["lift"]) == 101      # curves on the 1% grid, nothing finer
 
