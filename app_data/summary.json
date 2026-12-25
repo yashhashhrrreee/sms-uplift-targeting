@@ -2672,5 +2672,41 @@
   "rules_passed_of_recovery": 2,
   "worst_balance_smd_log_monetary": 0.12163726306648222,
   "bias_removed_share": 0.964099285798414
+ },
+ "step2": {
+  "n_treated": 99981,
+  "n_control": 100058,
+  "expected_treated_share": 0.5,
+  "srm_p_value": 0.8633113903439603,
+  "max_abs_smd": 0.007303026818298192,
+  "largest_smd_feature": "frequency",
+  "n_features_compared": 10
+ },
+ "data_facts": {
+  "n_purchase_lines": 45786568,
+  "n_clients_file": 400162
+ },
+ "profile": {
+  "share": 0.25,
+  "n_top": 15003,
+  "n_rest": 45009,
+  "top_median": {
+   "age": 57.0,
+   "frequency": 10.0,
+   "monetary": 3305.5600000000004,
+   "spend_last_30d": 971.33,
+   "share_receipts_with_points_spent": 0.1111111111111111,
+   "recency_days": 7.0,
+   "tenure_days": 368.0
+  },
+  "rest_median": {
+   "age": 42.0,
+   "frequency": 19.0,
+   "monetary": 7610.0199999999995,
+   "spend_last_30d": 2214.0,
+   "share_receipts_with_points_spent": 0.03225806451612903,
+   "recency_days": 3.0,
+   "tenure_days": 528.0
+  }
  }
 }
