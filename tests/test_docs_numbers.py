@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 S = json.loads((ROOT / "app_data" / "summary.json").read_text())
-DOCS = ("README.md", "reports/recommendation.md")
+DOCS = ("README.md", "reports/recommendation.md", "docs/index.html")
 
 
 def regenerate(tmp_path):
@@ -32,15 +32,19 @@ def test_a_changed_number_in_a_document_would_be_detected(tmp_path):
     assert fresh.replace("61,000", "62,000") != fresh
 
 
-def test_the_template_has_no_hand_typed_results():
-    """Numbers typed into the template, outside {placeholders}, may only be the scenario labels, the list size used
-    in the examples, the confidence level and step counts. Reviewed by hand; anything new fails here."""
-    src = (ROOT / "src" / "make_docs.py").read_text(encoding="utf-8")
-    body = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith("#"))
-    body = re.sub(r"\{[^{}]*\}", " ", body)
-    found = {t.rstrip(",").replace(",", "") for t in re.findall(r"(?<![\w.\[\]'])\d[\d,]*(?:\.\d+)?(?![\w\[\]'])", body)}
-    # 25: the share bucket whose key sits next to it in the code; 6: the step number; 650: download size in MB
-    reviewed = {"0", "1", "2", "3", "4", "5", "6", "10", "12", "25", "40", "80", "95", "100", "120", "100000", "650"}
+def test_the_templates_have_no_hand_typed_results():
+    """Numbers typed into the document templates, outside {placeholders}, may only be the scenario labels, the list size
+    used in the examples, the confidence level, step counts and the labels of the share buckets. Reviewed by hand;
+    anything new fails here. (Chart pixel layout lives in svg_charts.py and site_style.css, which hold no results.)"""
+    found = set()
+    for name in ("make_docs.py", "make_site.py", "doc_helpers.py"):
+        src = (ROOT / "src" / name).read_text(encoding="utf-8")
+        body = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith("#"))
+        body = re.sub(r"\{[^{}]*\}", " ", body)
+        found |= {t.rstrip(",").replace(",", "") for t in re.findall(r"(?<![\w.\[\]'#-])\d[\d,]*(?:\.\d+)?(?![\w\[\]'])", body)}
+    # 10/25/50: share buckets whose keys sit next to them in the code; 6: the step number; 650: download size in MB;
+    # 20: the margin in a docstring; 0.00: the net profit of texting no one; 1024: bytes per KB in a print; 30: "last 30 days" in a feature label; 3: scenario cost and the "three weeks" wording is in words
+    reviewed = {"0", "1", "2", "3", "4", "5", "6", "10", "12", "25", "30", "40", "50", "80", "95", "100", "120", "100000", "650", "20", "0.00", "1024"}
     assert found <= reviewed, sorted(found - reviewed)
 
 
@@ -63,6 +67,6 @@ def test_headline_claims_match_the_saved_verdicts():
     assert S["step5"]["qini"]["recent_big_spenders"]["hi"] < 0                 # ranking by recent spend is worse than random
     assert S["step5"]["calibration"]["predictions_match"] is False             # the calibration limit stated in the README
     assert S["step4"]["rules_passed_of_recovery"] == 2                         # the Step 4 miss stated in the README
-    assert S["step3"]["break_even_lift"] > S["step3"]["lift"]                  # "just above the measured lift"
+    assert S["step3"]["ci_low"] <= S["step3"]["break_even_lift"] <= S["step3"]["ci_high"]   # "the 95% range includes the break-even"
     quarter = [c for c in S["cells"] if abs(S["reference"][c["key"]][S["selected_model"]]["depth"] - 0.25) < 1e-9]
     assert {(c["cost"], round(c["profit"], 2)) for c in quarter if c["cost"] == 3} == {(3, 80.0), (3, 85.46)}   # "top quarter" at 3 rubles only where supported
